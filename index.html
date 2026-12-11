@@ -1,0 +1,807 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Happy Message 12/12 ✨</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Cormorant Garamond, Playfair Display & Plus Jakarta Sans -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,500;1,600&family=Playfair+Display:ital,wght@0,600;0,700;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Canvas Confetti -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <!-- Tone.js for subtle chimes -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Plus Jakarta Sans', 'sans-serif'],
+                        serif: ['Playfair Display', 'Cormorant Garamond', 'serif'],
+                        letter: ['Cormorant Garamond', 'serif'],
+                    },
+                    colors: {
+                        wineDark: '#1c0307',
+                        crimsonDeep: '#36060e',
+                        crimsonVelvet: '#520a16',
+                        crimsonRich: '#700f20',
+                        roseBlush: '#f5d0c5',
+                        champagne: '#e8c589',
+                        goldSeal: '#c99b42',
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            background: radial-gradient(circle at top center, #4a0813 0%, #260409 55%, #140205 100%);
+            min-height: 100vh;
+            overflow-x: hidden;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            color: #fff5f5;
+        }
+
+        /* Floating Soft Embers / Sparkles */
+        @keyframes floatGlow {
+            0% {
+                transform: translateY(105vh) scale(0.7);
+                opacity: 0;
+            }
+            20% {
+                opacity: 0.65;
+            }
+            80% {
+                opacity: 0.65;
+            }
+            100% {
+                transform: translateY(-10vh) scale(1.15);
+                opacity: 0;
+            }
+        }
+
+        .floating-particle {
+            position: fixed;
+            pointer-events: none;
+            z-index: 0;
+            animation: floatGlow linear infinite;
+            filter: drop-shadow(0 0 6px rgba(232, 197, 137, 0.45));
+        }
+
+        /* Luxury 3D Velvet Envelope */
+        .envelope-wrapper {
+            perspective: 1100px;
+        }
+
+        .envelope {
+            position: relative;
+            width: 300px;
+            height: 200px;
+            background: linear-gradient(145deg, #5e0b19, #3b050e);
+            border-radius: 16px;
+            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.65), 0 0 30px rgba(159, 18, 57, 0.25);
+            border: 1px solid rgba(232, 197, 137, 0.25);
+            transition: transform 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        @media (min-width: 640px) {
+            .envelope {
+                width: 370px;
+                height: 235px;
+            }
+        }
+
+        .envelope:hover {
+            transform: translateY(-6px) scale(1.02);
+        }
+
+        /* Envelope Top Flap */
+        .flap {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 0;
+            height: 0;
+            border-left: 149px solid transparent;
+            border-right: 149px solid transparent;
+            border-top: 115px solid #750e20;
+            transform-origin: top;
+            transition: transform 0.75s ease-in-out, z-index 0.3s;
+            z-index: 3;
+            border-top-left-radius: 15px;
+            border-top-right-radius: 15px;
+            filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.45));
+        }
+
+        @media (min-width: 640px) {
+            .flap {
+                border-left: 184px solid transparent;
+                border-right: 184px solid transparent;
+                border-top: 132px solid #750e20;
+            }
+        }
+
+        .envelope.open .flap {
+            transform: rotateX(180deg);
+            z-index: 1;
+        }
+
+        /* Envelope Bottom & Side Pocket */
+        .pocket {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 0;
+            height: 0;
+            border-left: 149px solid #590a17;
+            border-right: 149px solid #630c1b;
+            border-bottom: 105px solid #470712;
+            border-top: 94px solid transparent;
+            border-radius: 0 0 15px 15px;
+            z-index: 2;
+        }
+
+        @media (min-width: 640px) {
+            .pocket {
+                border-left: 184px solid #590a17;
+                border-right: 184px solid #630c1b;
+                border-bottom: 120px solid #470712;
+                border-top: 114px solid transparent;
+            }
+        }
+
+        /* Parchment Letter Inside */
+        .letter-peek {
+            position: absolute;
+            bottom: 14px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 86%;
+            height: 82%;
+            background: linear-gradient(180deg, #fffaf5 0%, #f7ebe1 100%);
+            border: 1px solid rgba(201, 155, 66, 0.4);
+            border-radius: 12px;
+            z-index: 1;
+            transition: transform 0.85s cubic-bezier(0.34, 1.56, 0.64, 1) 0.25s;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 12px;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.4);
+        }
+
+        .envelope.open .letter-peek {
+            transform: translate(-50%, -98px);
+            z-index: 4;
+        }
+
+        /* Antique Champagne Gold Wax Seal */
+        .wax-seal {
+            position: absolute;
+            top: 47%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 62px;
+            height: 62px;
+            background: radial-gradient(circle at 30% 30%, #f3d79b, #b88328 75%, #8a5e14 100%);
+            border-radius: 50%;
+            z-index: 4;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 6px 16px rgba(0, 0, 0, 0.55), inset 0 2px 4px rgba(255, 255, 255, 0.65);
+            border: 2px dashed rgba(66, 32, 6, 0.45);
+            transition: opacity 0.4s ease, transform 0.4s ease;
+        }
+
+        .envelope.open .wax-seal {
+            opacity: 0;
+            transform: translate(-50%, -50%) scale(0.5);
+            pointer-events: none;
+        }
+
+        /* Smooth Reveal Animation */
+        @keyframes fadeInReveal {
+            from {
+                opacity: 0;
+                transform: translateY(22px) scale(0.98);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+
+        .animate-reveal {
+            animation: fadeInReveal 0.75s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        /* Subtle Champagne Glow */
+        @keyframes buttonGlow {
+            0%, 100% { box-shadow: 0 0 0 0 rgba(232, 197, 137, 0.35); }
+            50% { box-shadow: 0 0 0 12px rgba(232, 197, 137, 0); }
+        }
+
+        .btn-gold-glow {
+            animation: buttonGlow 2.4s infinite;
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #1c0307;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #700f20;
+            border-radius: 9999px;
+        }
+    </style>
+</head>
+<body class="antialiased selection:bg-rose-900 selection:text-amber-200 relative">
+
+    <!-- Floating Ambient Sparkles -->
+    <div id="floating-bg" class="fixed inset-0 overflow-hidden pointer-events-none z-0"></div>
+
+    <!-- Top Minimal Header Bar -->
+    <header class="fixed top-0 left-0 right-0 z-40 px-4 py-3.5 flex justify-between items-center max-w-4xl mx-auto pointer-events-none">
+        <div id="top-pill" class="bg-crimsonDeep/80 backdrop-blur-md px-3.5 py-1.5 rounded-full shadow-lg border border-champagne/25 pointer-events-auto flex items-center gap-2">
+            <span class="w-2 h-2 rounded-full bg-champagne animate-pulse"></span>
+            <span id="ui-header-date" class="text-champagne font-serif font-semibold text-sm tracking-widest">12 / 12</span>
+        </div>
+
+        <button id="customize-trigger-btn" onclick="openCustomizeModal()" class="pointer-events-auto bg-crimsonVelvet/90 hover:bg-crimsonRich text-roseBlush hover:text-white font-medium text-xs sm:text-sm px-4 py-2 rounded-full shadow-lg border border-champagne/30 transition-all active:scale-95 flex items-center gap-2">
+            <span>Customize Everything</span>
+            <span>✏️</span>
+        </button>
+    </header>
+
+    <!-- Main Centered Stage -->
+    <main class="relative z-10 min-h-screen flex flex-col items-center justify-center px-4 py-20 max-w-2xl mx-auto">
+
+        <!-- STAGE 1: LUXURY CRIMSON ENVELOPE INTRO -->
+        <section id="landing-screen" class="w-full flex flex-col items-center text-center transition-all duration-700">
+            <div class="inline-flex items-center gap-2 bg-crimsonVelvet/80 text-champagne px-4 py-1.5 rounded-full text-xs font-semibold tracking-widest uppercase mb-5 shadow-md border border-champagne/25">
+                <span id="ui-intro-badge">12 • 12 • SPECIAL EDITION</span>
+            </div>
+
+            <h1 id="ui-intro-title" class="font-serif text-3xl sm:text-5xl font-bold text-white leading-tight mb-3 tracking-tight">
+                A Special Message For You
+            </h1>
+            <p id="ui-intro-subtitle" class="text-roseBlush/85 text-sm sm:text-base mb-11 max-w-md leading-relaxed">
+                On a date as rare and aligned as 12/12, here is a little reminder of how much you mean to me.
+            </p>
+
+            <!-- Interactive 3D Envelope -->
+            <div class="envelope-wrapper mb-11 cursor-pointer" onclick="triggerOpenEnvelope()">
+                <div id="envelope-box" class="envelope">
+                    <div class="flap"></div>
+                    <div class="letter-peek">
+                        <span id="ui-envelope-peek-title" class="font-serif text-crimsonDeep font-bold text-base">For You ❤️</span>
+                        <span id="ui-envelope-peek-sub" class="text-xs text-rose-900/70 mt-1 font-medium tracking-wider uppercase">December 12</span>
+                    </div>
+                    <div class="pocket"></div>
+                    <div class="wax-seal">
+                        <span id="ui-wax-text" class="font-serif text-wineDark font-extrabold text-sm tracking-wider">12/12</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Open CTA Button -->
+            <button onclick="triggerOpenEnvelope()" class="btn-gold-glow bg-gradient-to-r from-champagne via-amber-200 to-champagne hover:brightness-105 text-wineDark font-bold text-sm sm:text-base px-8 py-4 rounded-full shadow-2xl transition-all transform hover:-translate-y-0.5 active:scale-95 flex items-center gap-2.5">
+                <span id="ui-open-btn-text">Open Your Message</span>
+                <span>💌</span>
+            </button>
+        </section>
+
+        <!-- STAGE 2: REVEALED MESSAGE LETTER -->
+        <section id="message-screen" class="hidden w-full space-y-6 pb-10">
+
+            <!-- Main Velvet Letter Card -->
+            <article class="animate-reveal bg-gradient-to-b from-crimsonVelvet/95 to-crimsonDeep/95 backdrop-blur-xl rounded-3xl p-7 sm:p-11 shadow-2xl border border-champagne/25 relative overflow-hidden">
+                <!-- Ambient Inner Glow -->
+                <div class="absolute -top-16 -right-16 w-48 h-48 bg-rose-600/15 rounded-full blur-3xl pointer-events-none"></div>
+                <div class="absolute -bottom-16 -left-16 w-48 h-48 bg-amber-500/10 rounded-full blur-3xl pointer-events-none"></div>
+
+                <div class="relative z-10">
+                    <!-- Letter Header -->
+                    <div class="flex flex-wrap items-center justify-between gap-3 mb-6 pb-5 border-b border-champagne/20">
+                        <div>
+                            <span id="ui-card-tag" class="text-xs uppercase tracking-[0.2em] text-champagne font-semibold block mb-1">
+                                Happy 12/12 Day ✨
+                            </span>
+                            <h2 class="font-serif text-2xl sm:text-3xl font-bold text-white">
+                                <span id="ui-greeting-prefix">To</span>
+                                <span id="ui-recipient-name" class="text-champagne italic">My Favorite Person</span>,
+                            </h2>
+                        </div>
+                        <div class="w-11 h-11 rounded-2xl bg-wineDark/70 border border-champagne/30 flex items-center justify-center text-lg shadow-inner">
+                            🥀
+                        </div>
+                    </div>
+
+                    <!-- Heartfelt Letter Content -->
+                    <div id="ui-message-body" class="font-letter text-xl sm:text-2xl text-rose-50/95 leading-relaxed space-y-4 whitespace-pre-line font-medium">
+Today is 12/12 — a rare alignment of numbers, yet nothing compares to how lucky I feel having you aligned in my life.
+
+Thank you for being my safe place, my favorite laugh, and the brightest part of my ordinary days. No matter how fast time moves, having you by my side makes every moment worth remembering.
+
+Wishing you endless happiness, peace, and everything your heart desires today and always.
+                    </div>
+
+                    <!-- Signature & Copy Footer -->
+                    <div class="mt-8 pt-5 border-t border-champagne/15 flex flex-wrap items-end justify-between gap-4">
+                        <div>
+                            <p id="ui-closing-phrase" class="text-xs uppercase tracking-widest text-roseBlush/70 mb-1">Forever & Always,</p>
+                            <p id="ui-sender-name" class="font-serif italic text-xl sm:text-2xl font-bold text-champagne">Yours ❤️</p>
+                        </div>
+
+                        <button onclick="copyFullMessage()" class="bg-wineDark/80 hover:bg-wineDark text-champagne text-xs font-semibold px-4 py-2.5 rounded-xl transition-all border border-champagne/25 flex items-center gap-2 active:scale-95">
+                            <span>Copy Message</span>
+                            <span>📋</span>
+                        </button>
+                    </div>
+                </div>
+            </article>
+
+            <!-- Optional Interactive Notes Card (100% Customizable & Toggleable) -->
+            <div id="extra-notes-section" class="animate-reveal bg-crimsonDeep/90 backdrop-blur-md rounded-3xl p-6 sm:p-7 shadow-xl border border-champagne/20 text-center" style="animation-delay: 0.15s;">
+                <span id="ui-notes-badge" class="inline-block bg-wineDark/90 text-champagne border border-champagne/20 text-[11px] uppercase tracking-widest font-semibold px-3.5 py-1 rounded-full mb-2.5">
+                    Little Reminders ✨
+                </span>
+                <h3 id="ui-notes-heading" class="font-serif text-xl sm:text-2xl font-bold text-white mb-4">
+                    Tap for another note
+                </h3>
+
+                <div id="surprise-box" class="min-h-[84px] bg-wineDark/75 rounded-2xl p-5 mb-5 border border-champagne/15 flex items-center justify-center shadow-inner transition-all duration-200">
+                    <p id="surprise-text" class="font-letter italic text-roseBlush text-lg sm:text-xl leading-relaxed">
+                        "You make the world softer, brighter, and infinitely better just by being in it."
+                    </p>
+                </div>
+
+                <button onclick="generateNextNote()" class="bg-gradient-to-r from-crimsonRich to-rose-900 hover:from-rose-800 hover:to-rose-950 text-champagne font-semibold text-xs sm:text-sm px-6 py-3 rounded-full shadow-lg border border-champagne/30 transition-all transform active:scale-95 inline-flex items-center gap-2">
+                    <span id="ui-notes-btn-text">Show Another Note</span>
+                    <span>✨</span>
+                </button>
+            </div>
+
+            <!-- Subtle Bottom Controls -->
+            <div class="flex flex-wrap justify-center gap-3 pt-1">
+                <button onclick="fireCelebration()" class="bg-crimsonVelvet/80 hover:bg-crimsonVelvet text-roseBlush text-xs font-semibold px-4 py-2.5 rounded-full border border-champagne/20 transition-all active:scale-95">
+                    Celebrate Again ✨
+                </button>
+                <button onclick="resetToEnvelope()" class="bg-crimsonVelvet/80 hover:bg-crimsonVelvet text-roseBlush/80 hover:text-white text-xs font-semibold px-4 py-2.5 rounded-full border border-champagne/20 transition-all active:scale-95">
+                    Close Envelope ✉️
+                </button>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- FULL CUSTOMIZATION MODAL -->
+    <div id="customize-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/75 backdrop-blur-sm">
+        <div class="bg-crimsonDeep rounded-3xl max-w-lg w-full p-6 sm:p-7 shadow-2xl border border-champagne/30 animate-reveal max-h-[90vh] overflow-y-auto text-rose-50">
+            <div class="flex items-center justify-between pb-4 mb-5 border-b border-champagne/20">
+                <div>
+                    <h3 class="font-serif text-xl font-bold text-champagne">Customize Every Detail</h3>
+                    <p class="text-xs text-roseBlush/75 mt-0.5">Edit any text across the entire page in English</p>
+                </div>
+                <button onclick="closeCustomizeModal()" class="w-8 h-8 rounded-full bg-wineDark hover:bg-crimsonRich text-roseBlush flex items-center justify-center font-bold transition-colors border border-champagne/20">
+                    ✕
+                </button>
+            </div>
+
+            <div class="space-y-4 text-left">
+                <!-- Section 1: Envelope Intro -->
+                <div class="p-3.5 rounded-2xl bg-wineDark/60 border border-champagne/15 space-y-3">
+                    <p class="text-xs font-bold uppercase tracking-wider text-champagne">1. Envelope Cover Screen</p>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-[11px] text-roseBlush/80 mb-1">Top Badge Text</label>
+                            <input type="text" id="in-intro-badge" class="w-full px-3 py-2 rounded-xl bg-crimsonDeep border border-champagne/25 text-xs text-white focus:outline-none focus:border-champagne">
+                        </div>
+                        <div>
+                            <label class="block text-[11px] text-roseBlush/80 mb-1">Wax Seal Text</label>
+                            <input type="text" id="in-wax-text" class="w-full px-3 py-2 rounded-xl bg-crimsonDeep border border-champagne/25 text-xs text-white focus:outline-none focus:border-champagne">
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-[11px] text-roseBlush/80 mb-1">Main Cover Headline</label>
+                        <input type="text" id="in-intro-title" class="w-full px-3 py-2 rounded-xl bg-crimsonDeep border border-champagne/25 text-xs text-white focus:outline-none focus:border-champagne">
+                    </div>
+                    <div>
+                        <label class="block text-[11px] text-roseBlush/80 mb-1">Cover Subtitle</label>
+                        <input type="text" id="in-intro-subtitle" class="w-full px-3 py-2 rounded-xl bg-crimsonDeep border border-champagne/25 text-xs text-white focus:outline-none focus:border-champagne">
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-[11px] text-roseBlush/80 mb-1">Inside Card Preview</label>
+                            <input type="text" id="in-peek-title" class="w-full px-3 py-2 rounded-xl bg-crimsonDeep border border-champagne/25 text-xs text-white focus:outline-none focus:border-champagne">
+                        </div>
+                        <div>
+                            <label class="block text-[11px] text-roseBlush/80 mb-1">Open Button Text</label>
+                            <input type="text" id="in-open-btn" class="w-full px-3 py-2 rounded-xl bg-crimsonDeep border border-champagne/25 text-xs text-white focus:outline-none focus:border-champagne">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Section 2: Main Letter -->
+                <div class="p-3.5 rounded-2xl bg-wineDark/60 border border-champagne/15 space-y-3">
+                    <p class="text-xs font-bold uppercase tracking-wider text-champagne">2. Main Letter Content</p>
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                        <div>
+                            <label class="block text-[11px] text-roseBlush/80 mb-1">Card Tag</label>
+                            <input type="text" id="in-card-tag" class="w-full px-3 py-2 rounded-xl bg-crimsonDeep border border-champagne/25 text-xs text-white focus:outline-none focus:border-champagne">
+                        </div>
+                        <div>
+                            <label class="block text-[11px] text-roseBlush/80 mb-1">Greeting Prefix</label>
+                            <input type="text" id="in-greeting-prefix" class="w-full px-3 py-2 rounded-xl bg-crimsonDeep border border-champagne/25 text-xs text-white focus:outline-none focus:border-champagne">
+                        </div>
+                        <div>
+                            <label class="block text-[11px] text-roseBlush/80 mb-1">Her Name / Nickname</label>
+                            <input type="text" id="in-recipient-name" class="w-full px-3 py-2 rounded-xl bg-crimsonDeep border border-champagne/25 text-xs text-white focus:outline-none focus:border-champagne">
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-[11px] text-roseBlush/80 mb-1">Full Message Body</label>
+                        <textarea id="in-message-body" rows="5" class="w-full px-3 py-2 rounded-xl bg-crimsonDeep border border-champagne/25 text-xs text-white leading-relaxed focus:outline-none focus:border-champagne"></textarea>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-[11px] text-roseBlush/80 mb-1">Closing Phrase</label>
+                            <input type="text" id="in-closing-phrase" class="w-full px-3 py-2 rounded-xl bg-crimsonDeep border border-champagne/25 text-xs text-white focus:outline-none focus:border-champagne">
+                        </div>
+                        <div>
+                            <label class="block text-[11px] text-roseBlush/80 mb-1">Your Signature</label>
+                            <input type="text" id="in-sender-name" class="w-full px-3 py-2 rounded-xl bg-crimsonDeep border border-champagne/25 text-xs text-white focus:outline-none focus:border-champagne">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Section 3: Extra Notes Box -->
+                <div class="p-3.5 rounded-2xl bg-wineDark/60 border border-champagne/15 space-y-3">
+                    <div class="flex items-center justify-between">
+                        <p class="text-xs font-bold uppercase tracking-wider text-champagne">3. Interactive Notes Box</p>
+                        <label class="inline-flex items-center gap-2 cursor-pointer text-xs text-roseBlush">
+                            <input type="checkbox" id="in-show-notes" checked class="accent-amber-400 w-4 h-4 rounded">
+                            <span>Show Section</span>
+                        </label>
+                    </div>
+                    <div>
+                        <label class="block text-[11px] text-roseBlush/80 mb-1">Random Notes List (One note per line)</label>
+                        <textarea id="in-notes-list" rows="4" class="w-full px-3 py-2 rounded-xl bg-crimsonDeep border border-champagne/25 text-xs text-white leading-relaxed focus:outline-none focus:border-champagne"></textarea>
+                    </div>
+                </div>
+
+                <!-- Presentation Mode Toggle -->
+                <div class="p-3 rounded-2xl bg-crimsonVelvet/50 border border-champagne/20 flex items-center justify-between">
+                    <div>
+                        <p class="text-xs font-semibold text-white">Hide "Customize" Button</p>
+                        <p class="text-[11px] text-roseBlush/70">Enable before handing over your phone (double-tap "12 / 12" pill to bring it back)</p>
+                    </div>
+                    <input type="checkbox" id="in-hide-edit-btn" class="accent-amber-400 w-4 h-4 rounded cursor-pointer">
+                </div>
+            </div>
+
+            <div class="mt-6 flex flex-wrap gap-2.5">
+                <button onclick="saveCustomizations()" class="flex-1 bg-gradient-to-r from-champagne to-amber-200 hover:brightness-105 text-wineDark font-bold py-3 px-4 rounded-xl shadow-lg transition-all active:scale-95 text-xs sm:text-sm">
+                    Save & Apply Changes ✨
+                </button>
+                <button onclick="resetAllDefaults()" class="px-4 py-3 rounded-xl bg-wineDark hover:bg-crimsonRich text-roseBlush/80 hover:text-white font-semibold text-xs border border-champagne/20 transition-colors">
+                    Reset
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Custom Toast Notification -->
+    <div id="toast-notification" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 bg-wineDark/95 text-champagne border border-champagne/30 text-xs sm:text-sm font-semibold px-5 py-3 rounded-full shadow-2xl opacity-0 pointer-events-none transition-all duration-300 flex items-center gap-2">
+        <span id="toast-icon">✨</span>
+        <span id="toast-message">Saved successfully!</span>
+    </div>
+
+    <script>
+        // Complete Default Configuration (100% English)
+        const defaultConfig = {
+            introBadge: "12 • 12 • SPECIAL EDITION",
+            waxText: "12/12",
+            introTitle: "A Special Message For You",
+            introSubtitle: "On a date as rare and aligned as 12/12, here is a little reminder of how much you mean to me.",
+            peekTitle: "For You ❤️",
+            openBtnText: "Open Your Message",
+            cardTag: "Happy 12/12 Day ✨",
+            greetingPrefix: "To",
+            recipientName: "My Favorite Person",
+            messageBody: `Today is 12/12 — a rare alignment of numbers, yet nothing compares to how lucky I feel having you aligned in my life.\n\nThank you for being my safe place, my favorite laugh, and the brightest part of my ordinary days. No matter how fast time moves, having you by my side makes every moment worth remembering.\n\nWishing you endless happiness, peace, and everything your heart desires today and always.`,
+            closingPhrase: "Forever & Always,",
+            senderName: "Yours ❤️",
+            showNotes: true,
+            notesList: [
+                "You make the world softer, brighter, and infinitely better just by being in it.",
+                "In a world full of temporary things, you are my favorite constant.",
+                "Every single memory with you is one I want to keep forever.",
+                "Whenever you doubt yourself, remember how deeply you are appreciated and loved.",
+                "12/12 wish: May your heart always stay as warm and radiant as it is today."
+            ],
+            hideEditBtn: false
+        };
+
+        let currentConfig = { ...defaultConfig };
+        let currentNoteIdx = 0;
+
+        window.addEventListener('DOMContentLoaded', () => {
+            createAmbientParticles();
+            loadSavedConfig();
+
+            // Secret double-tap on top-left "12 / 12" pill to restore Customize button if hidden
+            document.getElementById('top-pill').addEventListener('dblclick', () => {
+                const btn = document.getElementById('customize-trigger-btn');
+                if (btn.classList.contains('hidden')) {
+                    btn.classList.remove('hidden');
+                    currentConfig.hideEditBtn = false;
+                    saveToStorage();
+                    showToast('Customize button restored ✏️', '✨');
+                }
+            });
+        });
+
+        function createAmbientParticles() {
+            const container = document.getElementById('floating-bg');
+            const symbols = ['✨', '✦', '•', '✨', '🕯️'];
+            for (let i = 0; i < 18; i++) {
+                const el = document.createElement('div');
+                el.className = 'floating-particle text-champagne/60';
+                el.textContent = symbols[i % symbols.length];
+                el.style.left = `${Math.random() * 100}vw`;
+                el.style.fontSize = `${Math.random() * 10 + 10}px`;
+                el.style.animationDuration = `${Math.random() * 12 + 14}s`;
+                el.style.animationDelay = `${Math.random() * 10}s`;
+                container.appendChild(el);
+            }
+        }
+
+        function playVelvetChime() {
+            try {
+                if (typeof Tone !== 'undefined') {
+                    Tone.start();
+                    const synth = new Tone.PolySynth(Tone.Synth, {
+                        oscillator: { type: "sine" },
+                        envelope: { attack: 0.06, decay: 0.35, sustain: 0.2, release: 1.4 }
+                    }).toDestination();
+                    synth.volume.value = -14;
+                    const now = Tone.now();
+                    synth.triggerAttackRelease("D5", "8n", now);
+                    synth.triggerAttackRelease("F#5", "8n", now + 0.14);
+                    synth.triggerAttackRelease("A5", "8n", now + 0.28);
+                    synth.triggerAttackRelease("D6", "4n", now + 0.42);
+                }
+            } catch (e) {}
+        }
+
+        function fireCelebration() {
+            if (typeof confetti === 'function') {
+                confetti({
+                    particleCount: 70,
+                    spread: 68,
+                    origin: { y: 0.6 },
+                    colors: ['#e8c589', '#c99b42', '#9f1239', '#f5d0c5', '#fff5f5']
+                });
+            }
+        }
+
+        function triggerOpenEnvelope() {
+            const envelope = document.getElementById('envelope-box');
+            if (envelope.classList.contains('open')) return;
+
+            envelope.classList.add('open');
+            playVelvetChime();
+            fireCelebration();
+
+            setTimeout(() => {
+                document.getElementById('landing-screen').classList.add('hidden');
+                document.getElementById('message-screen').classList.remove('hidden');
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            }, 1150);
+        }
+
+        function resetToEnvelope() {
+            document.getElementById('envelope-box').classList.remove('open');
+            document.getElementById('message-screen').classList.add('hidden');
+            document.getElementById('landing-screen').classList.remove('hidden');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function generateNextNote() {
+            const notes = currentConfig.notesList && currentConfig.notesList.length > 0
+                ? currentConfig.notesList
+                : defaultConfig.notesList;
+
+            currentNoteIdx = (currentNoteIdx + 1) % notes.length;
+
+            const boxEl = document.getElementById('surprise-box');
+            const textEl = document.getElementById('surprise-text');
+
+            boxEl.style.opacity = '0.4';
+            boxEl.style.transform = 'scale(0.97)';
+
+            setTimeout(() => {
+                textEl.textContent = `"${notes[currentNoteIdx]}"`;
+                boxEl.style.opacity = '1';
+                boxEl.style.transform = 'scale(1)';
+            }, 180);
+
+            if (typeof confetti === 'function') {
+                confetti({
+                    particleCount: 30,
+                    spread: 50,
+                    origin: { y: 0.75 },
+                    colors: ['#e8c589', '#f5d0c5', '#be123c']
+                });
+            }
+        }
+
+        function openCustomizeModal() {
+            document.getElementById('in-intro-badge').value = currentConfig.introBadge;
+            document.getElementById('in-wax-text').value = currentConfig.waxText;
+            document.getElementById('in-intro-title').value = currentConfig.introTitle;
+            document.getElementById('in-intro-subtitle').value = currentConfig.introSubtitle;
+            document.getElementById('in-peek-title').value = currentConfig.peekTitle;
+            document.getElementById('in-open-btn').value = currentConfig.openBtnText;
+
+            document.getElementById('in-card-tag').value = currentConfig.cardTag;
+            document.getElementById('in-greeting-prefix').value = currentConfig.greetingPrefix;
+            document.getElementById('in-recipient-name').value = currentConfig.recipientName;
+            document.getElementById('in-message-body').value = currentConfig.messageBody;
+            document.getElementById('in-closing-phrase').value = currentConfig.closingPhrase;
+            document.getElementById('in-sender-name').value = currentConfig.senderName;
+
+            document.getElementById('in-show-notes').checked = currentConfig.showNotes;
+            document.getElementById('in-notes-list').value = currentConfig.notesList.join('\n');
+            document.getElementById('in-hide-edit-btn').checked = currentConfig.hideEditBtn;
+
+            const modal = document.getElementById('customize-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeCustomizeModal() {
+            const modal = document.getElementById('customize-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function saveCustomizations() {
+            const rawNotes = document.getElementById('in-notes-list').value
+                .split('\n')
+                .map(line => line.trim())
+                .filter(line => line.length > 0);
+
+            currentConfig = {
+                introBadge: document.getElementById('in-intro-badge').value.trim() || defaultConfig.introBadge,
+                waxText: document.getElementById('in-wax-text').value.trim() || defaultConfig.waxText,
+                introTitle: document.getElementById('in-intro-title').value.trim() || defaultConfig.introTitle,
+                introSubtitle: document.getElementById('in-intro-subtitle').value.trim() || defaultConfig.introSubtitle,
+                peekTitle: document.getElementById('in-peek-title').value.trim() || defaultConfig.peekTitle,
+                openBtnText: document.getElementById('in-open-btn').value.trim() || defaultConfig.openBtnText,
+
+                cardTag: document.getElementById('in-card-tag').value.trim() || defaultConfig.cardTag,
+                greetingPrefix: document.getElementById('in-greeting-prefix').value.trim() || defaultConfig.greetingPrefix,
+                recipientName: document.getElementById('in-recipient-name').value.trim() || defaultConfig.recipientName,
+                messageBody: document.getElementById('in-message-body').value.trim() || defaultConfig.messageBody,
+                closingPhrase: document.getElementById('in-closing-phrase').value.trim() || defaultConfig.closingPhrase,
+                senderName: document.getElementById('in-sender-name').value.trim() || defaultConfig.senderName,
+
+                showNotes: document.getElementById('in-show-notes').checked,
+                notesList: rawNotes.length > 0 ? rawNotes : defaultConfig.notesList,
+                hideEditBtn: document.getElementById('in-hide-edit-btn').checked
+            };
+
+            applyConfigToDOM();
+            saveToStorage();
+            closeCustomizeModal();
+            fireCelebration();
+            showToast('All changes saved & applied ✨', '❤️');
+        }
+
+        function resetAllDefaults() {
+            currentConfig = { ...defaultConfig, notesList: [...defaultConfig.notesList] };
+            applyConfigToDOM();
+            saveToStorage();
+            openCustomizeModal();
+            showToast('Reset to default template', '🔄');
+        }
+
+        function applyConfigToDOM() {
+            document.getElementById('ui-intro-badge').textContent = currentConfig.introBadge;
+            document.getElementById('ui-wax-text').textContent = currentConfig.waxText;
+            document.getElementById('ui-header-date').textContent = currentConfig.waxText;
+            document.getElementById('ui-intro-title').textContent = currentConfig.introTitle;
+            document.getElementById('ui-intro-subtitle').textContent = currentConfig.introSubtitle;
+            document.getElementById('ui-envelope-peek-title').textContent = currentConfig.peekTitle;
+            document.getElementById('ui-open-btn-text').textContent = currentConfig.openBtnText;
+
+            document.getElementById('ui-card-tag').textContent = currentConfig.cardTag;
+            document.getElementById('ui-greeting-prefix').textContent = currentConfig.greetingPrefix;
+            document.getElementById('ui-recipient-name').textContent = currentConfig.recipientName;
+            document.getElementById('ui-message-body').textContent = currentConfig.messageBody;
+            document.getElementById('ui-closing-phrase').textContent = currentConfig.closingPhrase;
+            document.getElementById('ui-sender-name').textContent = currentConfig.senderName;
+
+            const notesSection = document.getElementById('extra-notes-section');
+            if (currentConfig.showNotes) {
+                notesSection.classList.remove('hidden');
+                currentNoteIdx = 0;
+                document.getElementById('surprise-text').textContent = `"${currentConfig.notesList[0]}"`;
+            } else {
+                notesSection.classList.add('hidden');
+            }
+
+            const editBtn = document.getElementById('customize-trigger-btn');
+            if (currentConfig.hideEditBtn) {
+                editBtn.classList.add('hidden');
+            } else {
+                editBtn.classList.remove('hidden');
+            }
+        }
+
+        function saveToStorage() {
+            try {
+                localStorage.setItem('crimson_1212_config', JSON.stringify(currentConfig));
+            } catch (e) {}
+        }
+
+        function loadSavedConfig() {
+            try {
+                const saved = localStorage.getItem('crimson_1212_config');
+                if (saved) {
+                    currentConfig = { ...defaultConfig, ...JSON.parse(saved) };
+                }
+            } catch (e) {}
+            applyConfigToDOM();
+        }
+
+        function copyFullMessage() {
+            const fullText = `${currentConfig.cardTag}\n${currentConfig.greetingPrefix} ${currentConfig.recipientName},\n\n${currentConfig.messageBody}\n\n${currentConfig.closingPhrase}\n${currentConfig.senderName}`;
+
+            const tempTextarea = document.createElement('textarea');
+            tempTextarea.value = fullText;
+            tempTextarea.style.position = 'fixed';
+            tempTextarea.style.opacity = '0';
+            document.body.appendChild(tempTextarea);
+            tempTextarea.select();
+
+            try {
+                document.execCommand('copy');
+                showToast('Message copied to clipboard! 📋', '💌');
+            } catch (err) {
+                showToast('Could not copy automatically', '⚠️');
+            }
+
+            document.body.removeChild(tempTextarea);
+        }
+
+        function showToast(msg, icon = '✨') {
+            const toast = document.getElementById('toast-notification');
+            document.getElementById('toast-message').textContent = msg;
+            document.getElementById('toast-icon').textContent = icon;
+
+            toast.classList.remove('opacity-0', 'translate-y-2');
+            toast.classList.add('opacity-100', 'translate-y-0');
+
+            setTimeout(() => {
+                toast.classList.remove('opacity-100', 'translate-y-0');
+                toast.classList.add('opacity-0', 'translate-y-2');
+            }, 3000);
+        }
+    </script>
+</body>
+</html>
